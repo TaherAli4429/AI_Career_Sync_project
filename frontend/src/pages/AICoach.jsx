@@ -102,44 +102,13 @@ const AICoach = () => {
     ];
 
     try {
-      // STATIC MODE: Use mock responses instead of Gemini API
-      const mockResponses = {
-        behavioral: [
-          "Great question! Let's practice the STAR method. Can you describe a challenging situation you faced in your previous role?",
-          "Excellent response! I notice you've covered the Situation and Task well. Could you elaborate more on the Action you took?",
-          "Your answer demonstrates strong problem-solving skills. For even more impact, try quantifying your results with specific metrics.",
-          "That's a solid example. Remember to structure your answer: Situation, Task, Action, Result. Let's refine each component.",
-        ],
-        technical: [
-          "Let's dive into a system design challenge. How would you design a URL shortening service like bit.ly?",
-          "Good thinking! Now consider scalability - how would you handle 1 million requests per second?",
-          "Nice approach! Let's discuss trade-offs between different database solutions for this use case.",
-          "Consider the CAP theorem here. Would you prioritize consistency or availability in this scenario?",
-        ],
-        mock: [
-          "Welcome to your mock interview! I'll be your interviewer today. Tell me about yourself and why you're interested in this position.",
-          "That's a solid introduction. Now, what do you consider your greatest professional achievement?",
-          "Impressive! How do you handle working under tight deadlines with multiple priorities?",
-          "Great answer! Can you describe a time when you had to work with a difficult team member?",
-        ],
-        chat: [
-          "I'd be happy to help! Based on your background, I recommend focusing on building a strong portfolio of projects. What specific area interests you most?",
-          "That's a great question! For career growth, consider these key areas: technical skills, soft skills, networking, and continuous learning. Which would you like to explore first?",
-          "Excellent! Let me break down your career goals into actionable steps. First, let's assess your current skills and identify gaps.",
-          "I can definitely help you with that. Career transitions take planning. Let's start by understanding your motivation and target role.",
-        ]
-      };
-
-      const responses = mockResponses[selectedMode] || mockResponses.chat;
-      const randomResponse = responses[Math.floor(Math.random() * responses.length)];
-      
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Call Gemini AI with conversation history and system prompt
+      const response = await chat(currentInput, updatedHistory, getSystemPrompt());
       
       const aiMessage = {
         id: messages.length + 2,
         type: 'ai',
-        text: randomResponse,
+        text: response,
         timestamp: new Date(),
         feedback: ['behavioral', 'technical', 'mock'].includes(selectedMode) ? generateFeedback() : undefined
       };
@@ -149,10 +118,10 @@ const AICoach = () => {
       // Update conversation history
       setConversationHistory([
         ...updatedHistory,
-        { role: 'assistant', content: randomResponse }
+        { role: 'assistant', content: response }
       ]);
     } catch (error) {
-      console.error('Error calling AI:', error);
+      console.error('Error calling Gemini AI:', error);
       
       const errorMessage = {
         id: messages.length + 2,

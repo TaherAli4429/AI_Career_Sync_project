@@ -93,7 +93,26 @@ const SkillMatcher = () => {
     setAiRecommendations(null);
     
     try {
-      // Fetch job matches from backend
+      // First, get AI recommendations
+      const aiPrompt = `
+Given these skills: ${skills.join(', ')}
+Desired role: ${desiredRole}
+Location preference: ${location || 'Any'}
+
+Provide:
+1. Top 3 recommended job roles with match percentages
+2. Key strengths for each role
+3. Skills to develop for better matches
+4. Industry insights and salary expectations
+5. Career growth opportunities
+
+Format as a clear, structured response.
+      `;
+      
+      const aiResponse = await callGemini(aiPrompt);
+      setAiRecommendations(aiResponse);
+
+      // Then fetch job matches from backend
       const response = await fetch('http://localhost:8000/api/skill-matcher/match', {
         method: 'POST',
         headers: {
@@ -108,6 +127,7 @@ const SkillMatcher = () => {
 
       if (response.ok) {
         const data = await response.json();
+        // Transform API response to match UI expectations
         const transformedMatches = data.map((job, index) => ({
           id: index + 1,
           title: job.job_title,
@@ -133,14 +153,7 @@ const SkillMatcher = () => {
       }
     } catch (error) {
       console.error('Error during analysis:', error);
-      
-      // Check for quota/rate limit errors
-      if (error.message?.includes('quota') || error.message?.includes('exceeded')) {
-        setMatchError('⚠️ AI quota exceeded. Showing static recommendations instead.');
-      } else {
-        setMatchError('Using static AI recommendations.');
-      }
-      
+      setMatchError('Error connecting to server. Showing AI recommendations.');
       setShowResults(true);
     } finally {
       setAnalyzing(false);
@@ -184,7 +197,7 @@ const SkillMatcher = () => {
               <ArrowLeft className="w-5 h-5" />
             </motion.button>
             <div>
-              <h1 className="text-4xl font-bold text-neon-blue">Skill-to-Job Matching</h1>
+              <h1 className="text-4xl font-bold gradient-text">Skill-to-Job Matching</h1>
               <p className="text-gray-400 mt-1">AI-powered career opportunities tailored for you</p>
             </div>
           </div>
@@ -215,6 +228,18 @@ const SkillMatcher = () => {
                   value={desiredRole}
                   onChange={(e) => setDesiredRole(e.target.value)}
                   placeholder="e.g., Senior Full Stack Developer"
+                  className="w-full px-4 py-3 bg-dark-700 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-neon-blue/50 transition-colors"
+                />
+              </div>
+
+              {/* Location Input */}
+              <div className="mb-6">
+                <label className="block text-sm text-gray-400 mb-2">Location (Optional)</label>
+                <input
+                  type="text"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="e.g., San Francisco, Remote"
                   className="w-full px-4 py-3 bg-dark-700 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-neon-blue/50 transition-colors"
                 />
               </div>
@@ -349,7 +374,7 @@ const SkillMatcher = () => {
                 whileTap={{ scale: 0.98 }}
                 onClick={handleAnalyze}
                 disabled={skills.length === 0 || analyzing}
-                className="w-full py-4 bg-neon-blue text-dark-900 rounded-xl font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full py-4 bg-neon-gradient rounded-xl font-bold text-lg shadow-neon-blue disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {analyzing ? (
                   <div className="flex items-center justify-center space-x-2">
@@ -427,6 +452,10 @@ const SkillMatcher = () => {
                       animate={{ opacity: 1, y: 0 }}
                       className="glass-morph-strong rounded-3xl p-8 border border-neon-green/30 mb-6"
                     >
+                      <div className="flex items-center space-x-3 mb-6">
+                        <Zap className="w-6 h-6 text-neon-green" />
+                        <h3 className="text-2xl font-bold">AI Career Insights</h3>
+                      </div>
                       {aiLoading ? (
                         <div className="flex items-center justify-center py-8">
                           <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-neon-green"></div>
@@ -491,7 +520,7 @@ const SkillChip = ({ skill, onRemove }) => (
     animate={{ scale: 1 }}
     exit={{ scale: 0 }}
     whileHover={{ scale: 1.05 }}
-    className="flex items-center space-x-2 px-3 py-2 bg-neon-blue text-dark-900 rounded-lg"
+    className="flex items-center space-x-2 px-3 py-2 bg-neon-gradient rounded-lg shadow-neon-blue"
   >
     <span className="text-sm font-semibold">{skill}</span>
     <button
@@ -565,7 +594,7 @@ const JobCard = ({ job, index, getMatchColor, onApply }) => (
               initial={{ width: 0 }}
               animate={{ width: `${job.match}%` }}
               transition={{ duration: 1, delay: index * 0.1 + 0.3 }}
-              className="h-full bg-neon-green rounded-full"
+              className="h-full bg-gradient-to-r from-neon-green to-neon-blue rounded-full"
             />
           </div>
         </div>
@@ -601,7 +630,7 @@ const JobCard = ({ job, index, getMatchColor, onApply }) => (
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => onApply(job)}
-            className="w-full py-3 bg-neon-blue text-dark-900 rounded-xl font-semibold"
+            className="w-full py-3 bg-neon-gradient rounded-xl font-semibold shadow-neon-blue"
           >
             Apply Now
           </motion.button>
@@ -626,25 +655,10 @@ const ApplicationFormModal = ({ job, onClose, userSkills }) => {
 
   const handleGenerateCoverLetter = async () => {
     try {
-      // STATIC MODE: Use mock cover letter instead of Gemini API
-      await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API delay
-      
-      const mockCoverLetter = `Dear Hiring Manager,
-
-I am writing to express my strong interest in the ${job.title} position at ${job.company}. With my expertise in ${skills.slice(0, 3).join(', ')}, I am confident I can contribute significantly to your team.
-
-Throughout my career, I have developed strong proficiency in ${job.matchedSkills?.slice(0, 2).join(' and ')}, which aligns perfectly with your requirements. My experience includes building scalable applications, implementing best practices, and collaborating with cross-functional teams to deliver high-quality solutions.
-
-What excites me most about this opportunity is the chance to work on innovative projects at ${job.company}. I am particularly drawn to your company's commitment to excellence and technical innovation. I am eager to bring my skills in ${skills[0]} and ${skills[1]} to help drive your projects forward.
-
-I am actively working on developing expertise in ${job.missingSkills?.slice(0, 2).join(' and ')}, which I understand are valuable for this role. I am a quick learner and committed to continuous professional development.
-
-I would welcome the opportunity to discuss how my background and skills can contribute to ${job.company}'s success. Thank you for considering my application.
-
-Best regards,
-[Your Name]`;
-      
-      setFormData({ ...formData, coverLetter: mockCoverLetter });
+      const jobDescription = `${job.title} at ${job.company}. Skills required: ${job.skills?.join(', ')}. Salary: ${job.salary}. Location: ${job.location}`;
+      const resumeText = `Skills: ${userSkills.join(', ')}. Matched skills: ${job.matchedSkills?.join(', ')}`;
+      const coverLetter = await generateCoverLetter(resumeText, jobDescription);
+      setFormData({ ...formData, coverLetter });
     } catch (error) {
       console.error('Error generating cover letter:', error);
       alert('Failed to generate cover letter. Please try again.');
@@ -728,7 +742,7 @@ Best regards,
             {/* Header */}
             <div className="flex items-start justify-between mb-6">
               <div>
-                <h2 className="text-3xl font-bold text-neon-blue mb-2">Job Application</h2>
+                <h2 className="text-3xl font-bold gradient-text mb-2">Job Application</h2>
                 <div className="flex items-center space-x-2 text-gray-400">
                   <Briefcase className="w-4 h-4" />
                   <span>Application ID: #{job.id}</span>
@@ -941,7 +955,7 @@ Best regards,
                   disabled={submitting}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="flex-1 py-4 bg-neon-blue text-dark-900 rounded-xl font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
+                  className="flex-1 py-4 bg-neon-gradient rounded-xl font-bold text-lg shadow-neon-blue disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
                 >
                   {submitting ? (
                     <>
@@ -977,11 +991,11 @@ Best regards,
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: "spring", delay: 0.2 }}
-              className="w-20 h-20 bg-neon-green rounded-full flex items-center justify-center mx-auto mb-6"
+              className="w-20 h-20 bg-neon-gradient rounded-full flex items-center justify-center mx-auto mb-6"
             >
               <CheckCircle2 className="w-10 h-10" />
             </motion.div>
-            <h3 className="text-3xl font-bold text-neon-green mb-3">Application Submitted!</h3>
+            <h3 className="text-3xl font-bold gradient-text mb-3">Application Submitted!</h3>
             <p className="text-gray-400 mb-2">
               Your application for <span className="text-neon-blue font-semibold">{job.title}</span> at <span className="text-neon-purple font-semibold">{job.company}</span> has been submitted successfully.
             </p>

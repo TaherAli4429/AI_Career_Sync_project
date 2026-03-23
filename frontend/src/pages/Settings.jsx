@@ -83,7 +83,7 @@ const Settings = () => {
       </div>
 
       {/* Header */}
-      <div className="bg-dark-800 border-b border-white/10 sticky top-0 z-50">
+      <div className="backdrop-blur-2xl bg-gradient-to-b from-white/[0.07] to-white/[0.03] border-b border-white/10 sticky top-0 z-50 shadow-[0_0_50px_rgba(0,217,255,0.1)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
             <button
@@ -93,7 +93,7 @@ const Settings = () => {
               <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
               <span className="font-medium">Back to Dashboard</span>
             </button>
-            <h1 className="text-2xl font-bold text-neon-blue">
+            <h1 className="text-2xl font-bold bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
               Settings
             </h1>
             <div className="w-32"></div>
@@ -105,7 +105,7 @@ const Settings = () => {
         <div className="grid lg:grid-cols-4 gap-8">
           {/* Sidebar Navigation */}
           <div className="lg:col-span-1">
-            <div className="bg-dark-700 rounded-2xl p-4 border border-white/10 sticky top-24">
+            <div className="backdrop-blur-xl bg-gradient-to-br from-white/[0.12] to-white/[0.05] rounded-2xl p-4 border border-white/10 shadow-[0_8px_32px_rgba(0,217,255,0.1)] sticky top-24">
               <nav className="space-y-2">
                 {tabs.map((tab) => (
                   <button
@@ -113,7 +113,7 @@ const Settings = () => {
                     onClick={() => setActiveTab(tab.id)}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
                       activeTab === tab.id
-                        ? 'bg-neon-blue text-dark-900'
+                        ? 'bg-gradient-to-r from-cyan-500 to-purple-500 text-white shadow-[0_0_30px_rgba(0,217,255,0.4)]'
                         : 'text-gray-400 hover:text-white hover:bg-white/5'
                     }`}
                   >
@@ -139,7 +139,7 @@ const Settings = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="mt-8 flex items-center justify-between bg-dark-700 rounded-2xl p-6 border border-white/10"
+              className="mt-8 flex items-center justify-between backdrop-blur-xl bg-gradient-to-br from-white/[0.12] to-white/[0.05] rounded-2xl p-6 border border-white/10 shadow-[0_8px_32px_rgba(0,217,255,0.1)]"
             >
               <p className="text-gray-400 text-sm">
                 Make sure to save your changes before leaving this page.
@@ -159,7 +159,7 @@ const Settings = () => {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={handleSave}
-                  className="px-8 py-3 bg-neon-blue text-dark-900 rounded-xl font-semibold flex items-center gap-2"
+                  className="px-8 py-3 bg-gradient-to-r from-cyan-500 to-purple-500 text-white rounded-xl font-semibold shadow-[0_0_30px_rgba(0,217,255,0.4)] hover:shadow-[0_0_40px_rgba(0,217,255,0.6)] transition-all flex items-center gap-2"
                 >
                   <Save className="w-5 h-5" />
                   Save Changes
@@ -182,7 +182,7 @@ const AccountSettings = ({ settings, setSettings, showPassword, setShowPassword 
     className="space-y-6"
   >
     {/* Basic Information */}
-    <div className="bg-dark-700 rounded-2xl p-6 border border-white/10">
+    <div className="backdrop-blur-xl bg-gradient-to-br from-white/[0.12] to-white/[0.05] rounded-2xl p-6 border border-white/10 shadow-[0_8px_32px_rgba(0,217,255,0.1)]">
       <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
         <User className="w-5 h-5 text-cyan-400" />
         Basic Information
@@ -215,7 +215,7 @@ const AccountSettings = ({ settings, setSettings, showPassword, setShowPassword 
     </div>
 
     {/* Change Password */}
-    <div className="bg-dark-700 rounded-2xl p-6 border border-white/10">
+    <div className="backdrop-blur-xl bg-gradient-to-br from-white/[0.12] to-white/[0.05] rounded-2xl p-6 border border-white/10 shadow-[0_8px_32px_rgba(0,217,255,0.1)]">
       <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
         <Lock className="w-5 h-5 text-purple-400" />
         Change Password
@@ -272,7 +272,7 @@ const AccountSettings = ({ settings, setSettings, showPassword, setShowPassword 
         Danger Zone
       </h3>
       <p className="text-sm text-red-300/80 mb-4">Once you delete your account, there is no going back.</p>
-      <button className="px-6 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-xl font-medium transition-all">
+      <button className="px-6 py-2.5 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-xl font-medium transition-all shadow-[0_0_20px_rgba(239,68,68,0.3)]">
         Delete Account
       </button>
     </div>
@@ -285,7 +285,7 @@ const PrivacySettings = ({ settings, setSettings }) => (
     initial={{ opacity: 0, x: 20 }}
     animate={{ opacity: 1, x: 0 }}
     exit={{ opacity: 0, x: -20 }}
-    className="bg-dark-700 rounded-2xl p-6 border border-white/10"
+    className="backdrop-blur-xl bg-gradient-to-br from-white/[0.12] to-white/[0.05] rounded-2xl p-6 border border-white/10 shadow-[0_8px_32px_rgba(0,217,255,0.1)]"
   >
     <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
       <Shield className="w-5 h-5 text-cyan-400" />
@@ -347,7 +347,7 @@ const NotificationSettings = ({ settings, setSettings }) => (
     className="space-y-6"
   >
     {/* Email Notifications */}
-    <div className="bg-dark-700 rounded-2xl p-6 border border-white/10">
+    <div className="backdrop-blur-xl bg-gradient-to-br from-white/[0.12] to-white/[0.05] rounded-2xl p-6 border border-white/10 shadow-[0_8px_32px_rgba(0,217,255,0.1)]">
       <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
         <Mail className="w-5 h-5 text-cyan-400" />
         Email Notifications
@@ -378,7 +378,7 @@ const NotificationSettings = ({ settings, setSettings }) => (
     </div>
 
     {/* Push Notifications */}
-    <div className="bg-dark-700 rounded-2xl p-6 border border-white/10">
+    <div className="backdrop-blur-xl bg-gradient-to-br from-white/[0.12] to-white/[0.05] rounded-2xl p-6 border border-white/10 shadow-[0_8px_32px_rgba(0,217,255,0.1)]">
       <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
         <Smartphone className="w-5 h-5 text-purple-400" />
         Push Notifications
@@ -416,7 +416,7 @@ const AppearanceSettings = ({ settings, setSettings }) => (
     initial={{ opacity: 0, x: 20 }}
     animate={{ opacity: 1, x: 0 }}
     exit={{ opacity: 0, x: -20 }}
-    className="bg-dark-700 rounded-2xl p-6 border border-white/10"
+    className="backdrop-blur-xl bg-gradient-to-br from-white/[0.12] to-white/[0.05] rounded-2xl p-6 border border-white/10 shadow-[0_8px_32px_rgba(0,217,255,0.1)]"
   >
     <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
       <Palette className="w-5 h-5 text-cyan-400" />

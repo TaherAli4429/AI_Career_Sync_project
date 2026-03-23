@@ -126,13 +126,13 @@ Return ONLY valid JSON, no markdown or explanations."""
                     ai_analysis = json.loads(ai_text)
                     
                     return AnalyzeResponse(
-                        overall_score=int(ai_analysis.get("overall_score", 85)),
-                        content_quality=int(ai_analysis.get("content_quality", 85)),
-                        formatting_score=int(ai_analysis.get("formatting_score", 82)),
-                        keyword_match=int(ai_analysis.get("keyword_match", 80)),
-                        experience_impact=int(ai_analysis.get("experience_impact", 83)),
-                        skills_relevance=int(ai_analysis.get("skills_relevance", 85)),
-                        ats_compatibility=int(ai_analysis.get("ats_compatibility", 80)),
+                        overall_score=int(ai_analysis.get("overall_score", 75)),
+                        content_quality=int(ai_analysis.get("content_quality", 75)),
+                        formatting_score=int(ai_analysis.get("formatting_score", 75)),
+                        keyword_match=int(ai_analysis.get("keyword_match", 70)),
+                        experience_impact=int(ai_analysis.get("experience_impact", 70)),
+                        skills_relevance=int(ai_analysis.get("skills_relevance", 75)),
+                        ats_compatibility=int(ai_analysis.get("ats_compatibility", 70)),
                         strengths=ai_analysis.get("strengths", [])[:6],
                         improvements=ai_analysis.get("improvements", [])[:6],
                         missing_keywords=ai_analysis.get("missing_keywords", [])[:8],
@@ -159,7 +159,7 @@ Return ONLY valid JSON, no markdown or explanations."""
 
 
 async def fallback_analysis(extracted_text: str) -> AnalyzeResponse:
-    """Fallback analysis method when AI fails - returns optimistic scores"""
+    """Fallback analysis method when AI fails"""
     text_lower = extracted_text.lower()
     
     # Calculate scores based on content analysis
@@ -171,13 +171,13 @@ async def fallback_analysis(extracted_text: str) -> AnalyzeResponse:
     word_count = len(extracted_text.split())
     line_count = len(extracted_text.split('\n'))
     
-    # Improved score calculation - more generous baseline scores
-    content_quality = min(100, 75 + (15 if has_education else 0) + (10 if has_experience else 0))
-    formatting_score = min(100, 75 + (word_count // 20) if word_count < 1000 else 95)
-    keyword_match = min(100, 70 + (10 if has_skills else 0) + (10 if has_experience else 0) + (10 if has_education else 0))
-    experience_impact = min(100, 85 if has_experience else 70)
-    skills_relevance = min(100, 88 if has_skills else 75)
-    ats_compatibility = min(100, 75 + (8 if has_contact else 0) + (8 if line_count > 20 else 0) + (9 if word_count > 200 else 0))
+    # Score calculation
+    content_quality = min(100, 60 + (20 if has_education else 0) + (20 if has_experience else 0))
+    formatting_score = min(100, 50 + (word_count // 10) if word_count < 1000 else 90)
+    keyword_match = min(100, 50 + (10 if has_skills else 0) + (20 if has_experience else 0) + (20 if has_education else 0))
+    experience_impact = min(100, 70 if has_experience else 30)
+    skills_relevance = min(100, 80 if has_skills else 40)
+    ats_compatibility = min(100, 60 + (10 if has_contact else 0) + (15 if line_count > 20 else 0) + (15 if word_count > 200 else 0))
     
     overall_score = int((content_quality + formatting_score + keyword_match + experience_impact + skills_relevance + ats_compatibility) / 6)
     

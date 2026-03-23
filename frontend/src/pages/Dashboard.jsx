@@ -72,27 +72,44 @@ const Dashboard = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-dark-900">
+    <div className="min-h-screen bg-gradient-to-br from-[#0a0a0f] via-[#0f0f1e] to-[#0a0a0f]">
+      {/* Enhanced Animated Background */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        {/* Radial gradient overlays */}
+        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-gradient-radial from-cyan-500/20 via-cyan-500/5 to-transparent rounded-full blur-3xl"></div>
+        <div className="absolute bottom-0 left-0 w-[800px] h-[800px] bg-gradient-radial from-purple-500/20 via-purple-500/5 to-transparent rounded-full blur-3xl"></div>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-radial from-pink-500/10 via-pink-500/3 to-transparent rounded-full blur-3xl animate-pulse-slow"></div>
+        
+        {/* Grid pattern overlay */}
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(0,217,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,217,255,0.03)_1px,transparent_1px)] bg-[size:50px_50px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_50%,black,transparent)]"></div>
+      </div>
+
       <div className="flex h-screen relative">
         {/* Enhanced Sidebar with Glow */}
         <motion.aside
           initial={{ x: -300, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
-          className="w-80 bg-dark-800 border-r border-white/10 relative z-20"
+          className="w-80 backdrop-blur-2xl bg-gradient-to-b from-white/[0.07] to-white/[0.03] border-r border-white/10 relative z-20 shadow-[0_0_50px_rgba(0,217,255,0.1)]"
+          style={{
+            boxShadow: 'inset 0 0 60px rgba(0,217,255,0.03), 0 0 50px rgba(0,217,255,0.1)'
+          }}
         >
+          {/* Sidebar inner glow effect */}
+          <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-transparent to-purple-500/5 pointer-events-none"></div>
+          
           <div className="p-6 relative z-10">
             {/* Premium Logo */}
             <div className="flex items-center space-x-3 mb-12">
               <motion.div 
-                whileHover={{ scale: 1.1 }}
-                transition={{ duration: 0.3 }}
-                className="w-12 h-12 bg-neon-blue rounded-xl flex items-center justify-center"
+                whileHover={{ scale: 1.1, rotate: 360 }}
+                transition={{ duration: 0.6 }}
+                className="w-12 h-12 bg-gradient-to-br from-cyan-400 via-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-[0_0_30px_rgba(0,217,255,0.5)]"
               >
-                <Brain className="w-7 h-7 text-white" />
+                <Brain className="w-7 h-7 text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
               </motion.div>
               <div>
-                <span className="text-xl font-bold text-neon-blue">
+                <span className="text-xl font-bold bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(0,217,255,0.3)]">
                   AI Career Nexus
                 </span>
                 <div className="flex items-center gap-1 mt-0.5">
@@ -106,10 +123,16 @@ const Dashboard = () => {
             <motion.div
               whileHover={{ scale: 1.02, y: -2 }}
               transition={{ duration: 0.3 }}
-              className="bg-dark-700 rounded-2xl p-6 mb-8 border border-white/10"
+              className="backdrop-blur-xl bg-gradient-to-br from-white/[0.12] to-white/[0.05] rounded-2xl p-6 mb-8 border border-cyan-500/30 relative overflow-hidden shadow-[0_8px_32px_rgba(0,217,255,0.15)]"
+              style={{
+                boxShadow: '0 8px 32px rgba(0,217,255,0.15), inset 0 0 30px rgba(0,217,255,0.05)'
+              }}
             >
-              <div className="flex items-center space-x-4 mb-4">
-                <div className="w-16 h-16 rounded-full bg-neon-blue flex items-center justify-center text-2xl font-bold">
+              {/* Card glow effect */}
+              <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 via-transparent to-purple-500/10 pointer-events-none"></div>
+              
+              <div className="flex items-center space-x-4 mb-4 relative z-10">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-cyan-400 via-purple-500 to-pink-500 flex items-center justify-center text-2xl font-bold shadow-[0_0_25px_rgba(0,217,255,0.6)] ring-2 ring-cyan-400/30 ring-offset-2 ring-offset-transparent">
                   {loading ? '...' : userName.split(' ').map(n => n[0]).join('').toUpperCase()}
                 </div>
                 <div>
@@ -117,9 +140,9 @@ const Dashboard = () => {
                   <p className="text-sm text-gray-400">{loading ? '...' : userTitle}</p>
                 </div>
               </div>
-              <div className="flex items-center justify-between text-sm">
+              <div className="flex items-center justify-between text-sm relative z-10">
                 <span className="text-gray-400">Career Level</span>
-                <span className="text-cyan-400 font-semibold">
+                <span className="text-cyan-400 font-semibold tracking-wide drop-shadow-[0_0_8px_rgba(0,217,255,0.6)]">
                   {loading ? '...' : careerLevel}
                 </span>
               </div>
@@ -222,6 +245,62 @@ const Dashboard = () => {
             {/* Dashboard Content */}
             {!loading && (
               <>
+                {/* AI Career Score Card */}
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="glass-morph-strong rounded-3xl p-8 mb-8 border-2 border-neon-blue/30 shadow-neon-blue"
+                >
+                  <div className="grid lg:grid-cols-3 gap-8">
+                    {/* AI Score Gauge */}
+                    <div className="lg:col-span-1 flex flex-col items-center justify-center">
+                      <h3 className="text-xl font-semibold mb-4 text-gray-300">AI Career Score</h3>
+                      <div className="relative w-48 h-48">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <RadialBarChart
+                            cx="50%"
+                            cy="50%"
+                            innerRadius="70%"
+                            outerRadius="100%"
+                            barSize={15}
+                            data={aiScoreData}
+                            startAngle={90}
+                            endAngle={-270}
+                          >
+                            <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
+                            <RadialBar
+                              dataKey="value"
+                              cornerRadius={10}
+                              fill="#00D9FF"
+                              background={{ fill: '#1C1C26' }}
+                            />
+                          </RadialBarChart>
+                        </ResponsiveContainer>
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <div className="text-center">
+                            <div className="text-5xl font-bold gradient-text">{careerScore.overall_score}</div>
+                            <div className="text-sm text-gray-400">out of 100</div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="mt-4 flex items-center space-x-2 px-4 py-2 glass-morph rounded-full">
+                        <TrendingUp className="w-4 h-4 text-neon-green" />
+                        <span className="text-sm text-neon-green">+{careerScore.growth_trend || 8} this week</span>
+                      </div>
+                    </div>
+
+                    {/* Score Breakdown */}
+                    <div className="lg:col-span-2 space-y-4">
+                      <h3 className="text-xl font-semibold mb-6">Score Breakdown</h3>
+                      <ScoreBar label="Technical Skills" value={careerScore.technical_skills || 95} color="blue" />
+                      <ScoreBar label="Soft Skills" value={careerScore.soft_skills || 88} color="purple" />
+                      <ScoreBar label="Experience" value={careerScore.experience || 92} color="pink" />
+                      <ScoreBar label="Market Demand" value={careerScore.market_demand || 94} color="green" />
+                      <ScoreBar label="Resume Quality" value={careerScore.resume_quality || 87} color="blue" />
+                    </div>
+                  </div>
+                </motion.div>
+
                 {/* Career Progress */}
                 <motion.div
                   initial={{ opacity: 0, x: 20 }}

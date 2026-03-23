@@ -151,12 +151,12 @@ const ResumeAnalyzer = () => {
       animate={{ opacity: 1, scale: 1 }}
       className="glass-morph-strong rounded-2xl p-6 border border-white/10"
     >
-      <h2 className="text-xl font-bold mb-6 flex items-center justify-center space-x-2">
+      <h2 className="text-xl font-bold mb-6 flex items-center space-x-2">
         <Award className="w-5 h-5 text-neon-purple" />
         <span>Overall Score</span>
       </h2>
       
-      <div className="flex flex-col items-center justify-center mb-6">
+      <div className="flex items-center justify-center mb-6">
         <div className="relative w-48 h-48">
           <RadialBarChart
             width={192}
@@ -166,7 +166,7 @@ const ResumeAnalyzer = () => {
             innerRadius={60}
             outerRadius={96}
             barSize={20}
-            data={[{ value: data?.overall_score || 0, fill: "#00D9FF" }]}
+            data={[{ value: data?.overall_score || 0, fill: "url(#scoreGradient)" }]}
             startAngle={90}
             endAngle={-270}
           >
@@ -175,21 +175,26 @@ const ResumeAnalyzer = () => {
               dataKey="value"
               cornerRadius={10}
             />
+            <defs>
+              <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#00D9FF" />
+                <stop offset="50%" stopColor="#B026FF" />
+                <stop offset="100%" stopColor="#FF006B" />
+              </linearGradient>
+            </defs>
           </RadialBarChart>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="text-center">
-              <div className="text-5xl font-bold text-neon-blue">{data?.overall_score || 0}</div>
-              <div className="text-sm text-gray-400">/ 100</div>
-            </div>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <div className="text-5xl font-bold gradient-text">{data?.overall_score || 0}</div>
+            <div className="text-sm text-gray-400">/ 100</div>
           </div>
         </div>
-        
-        <p className="text-center text-sm text-gray-400 mt-4">
-          {data?.overall_score >= 80 ? "Excellent resume!" : 
-           data?.overall_score >= 60 ? "Good, but can be improved" :
-           "Needs significant improvement"}
-        </p>
       </div>
+
+      <p className="text-center text-sm text-gray-400">
+        {data?.overall_score >= 80 ? "Excellent resume!" : 
+         data?.overall_score >= 60 ? "Good, but can be improved" :
+         "Needs significant improvement"}
+      </p>
     </motion.div>
   );
 
@@ -323,7 +328,7 @@ const ResumeAnalyzer = () => {
               <ArrowLeft className="w-5 h-5" />
             </motion.button>
             <div>
-              <h1 className="text-4xl font-bold text-neon-blue">AI Resume Analyzer</h1>
+              <h1 className="text-4xl font-bold gradient-text">AI Resume Analyzer</h1>
               <p className="text-gray-400 mt-1">Get instant AI-powered insights to improve your resume</p>
             </div>
           </div>
@@ -361,7 +366,7 @@ const ResumeAnalyzer = () => {
                 <motion.div
                   animate={{ y: analyzing ? 0 : [0, -10, 0] }}
                   transition={{ duration: 2, repeat: Infinity }}
-                  className="w-24 h-24 mx-auto mb-6 bg-neon-blue rounded-full flex items-center justify-center"
+                  className="w-24 h-24 mx-auto mb-6 bg-neon-gradient rounded-full flex items-center justify-center"
                 >
                   {analyzing ? (
                     <div className="w-12 h-12 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
@@ -382,7 +387,7 @@ const ResumeAnalyzer = () => {
                     <motion.div
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
-                      className="inline-block px-8 py-4 bg-neon-blue text-dark-900 rounded-xl font-bold cursor-pointer"
+                      className="inline-block px-8 py-4 bg-neon-gradient rounded-xl font-bold cursor-pointer shadow-neon-blue"
                     >
                       Choose File
                     </motion.div>
@@ -502,7 +507,7 @@ const ResumeAnalyzer = () => {
                   whileTap={{ scale: generating ? 1 : 0.98 }}
                   onClick={handleGenerateResume}
                   disabled={generating}
-                  className={`w-full py-4 bg-neon-blue text-dark-900 rounded-xl font-bold text-lg flex items-center justify-center space-x-2 ${generating ? 'opacity-70 cursor-not-allowed' : ''}`}
+                  className={`w-full py-4 bg-neon-gradient rounded-xl font-bold text-lg shadow-neon-blue flex items-center justify-center space-x-2 ${generating ? 'opacity-70 cursor-not-allowed' : ''}`}
                 >
                   {generating ? (
                     <>

@@ -22,11 +22,19 @@ export default {
           500: '#2E2E40',
         }
       },
-
+      backgroundImage: {
+        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+        'gradient-conic': 'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
+        'neon-gradient': 'linear-gradient(135deg, #00D9FF 0%, #B026FF 50%, #FF006B 100%)',
+        'skill-gradient': 'linear-gradient(135deg, #00FFB9 0%, #00D9FF 100%)',
+        'ai-gradient': 'linear-gradient(135deg, #B026FF 0%, #FF006B 100%)',
+      },
       boxShadow: {
-        'neon-blue': '0 2px 8px rgba(0, 217, 255, 0.2)',
-        'neon-purple': '0 2px 8px rgba(176, 38, 255, 0.2)',
-        'neon-pink': '0 2px 8px rgba(255, 0, 107, 0.2)',
+        'neon-blue': '0 0 20px rgba(0, 217, 255, 0.5), 0 0 40px rgba(0, 217, 255, 0.3)',
+        'neon-purple': '0 0 20px rgba(176, 38, 255, 0.5), 0 0 40px rgba(176, 38, 255, 0.3)',
+        'neon-pink': '0 0 20px rgba(255, 0, 107, 0.5), 0 0 40px rgba(255, 0, 107, 0.3)',
+        'glow': '0 0 30px rgba(0, 217, 255, 0.4)',
+        'float': '0 10px 40px rgba(0, 0, 0, 0.3)',
       },
       animation: {
         'float': 'float 6s ease-in-out infinite',

@@ -49,12 +49,34 @@ const SkillGap = () => {
   // Analyze skill gap with AI
   const analyzeSkillGap = async () => {
     setShowAiInsights(true);
-    setAiAnalysis(null); // Clear any existing analysis
+    
+    if (!aiAnalysis) {
+      try {
+        const prompt = `
+Based on my current skills: ${currentSkills.join(', ')}
+Target role: ${targetRole}
+
+Analyze my skill gaps and provide:
+1. Top 5 skills I should learn (with priority ranking)
+2. Estimated learning timeline for each skill
+3. Recommended learning resources
+4. Career impact for each skill
+5. Personalized learning roadmap
+
+Format as structured JSON.
+        `;
+        
+        const analysis = await getAdvice(prompt);
+        setAiAnalysis(analysis);
+      } catch (error) {
+        console.error('Error analyzing skill gap:', error);
+      }
+    }
   };
 
   useEffect(() => {
-    // Auto-show insights panel on mount
-    setShowAiInsights(true);
+    // Auto-analyze on mount
+    analyzeSkillGap();
   }, []);
 
   // Radar chart data - skill strengths

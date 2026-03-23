@@ -2,105 +2,52 @@ const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 const GEMINI_MODEL = import.meta.env.VITE_GEMINI_MODEL || 'gemini-2.0-flash-exp';
 const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
-// Rate limiting
-let lastRequestTime = 0;
-const MIN_REQUEST_INTERVAL = 3000; // 3 seconds between requests
-
-// Helper function to wait
-const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
-
 /**
- * Call Gemini API with retry logic and rate limiting
+ * Call Gemini API with a text prompt
  * @param {string} prompt - The prompt to send to Gemini
  * @param {object} options - Optional configuration
  * @returns {Promise<string>} - The AI response text
  */
 export const callGeminiAPI = async (prompt, options = {}) => {
-  const {
-    temperature = 0.7,
-    maxTokens = 2048,
-    topP = 0.9,
-    topK = 40,
-    maxRetries = 2,
-  } = options;
+  try {
+    const {
+      temperature = 0.7,
+      maxTokens = 2048,
+      topP = 0.9,
+      topK = 40,
+    } = options;
 
-  // Rate limiting - wait if needed
-  const now = Date.now();
-  const timeSinceLastRequest = now - lastRequestTime;
-  if (timeSinceLastRequest < MIN_REQUEST_INTERVAL) {
-    await wait(MIN_REQUEST_INTERVAL - timeSinceLastRequest);
-  }
-  lastRequestTime = Date.now();
-
-  let lastError;
-  
-  // Retry loop
-  for (let attempt = 0; attempt < maxRetries; attempt++) {
-    try {
-      const response = await fetch(`${GEMINI_API_URL}?key=${GEMINI_API_KEY}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
+    const response = await fetch(`${GEMINI_API_URL}?key=${GEMINI_API_KEY}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        contents: [{
+          parts: [{ text: prompt }]
+        }],
+        generationConfig: {
+          temperature,
+          maxOutputTokens: maxTokens,
+          topP,
+          topK,
         },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{ text: prompt }]
-          }],
-          generationConfig: {
-            temperature,
-            maxOutputTokens: maxTokens,
-            topP,
-            topK,
-          },
-        }),
-      });
+      }),
+    });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        const errorMessage = errorData.error?.message || 'Gemini API request failed';
-        
-        // Check for rate limit (429)
-        if (response.status === 429) {
-          if (attempt < maxRetries - 1) {
-            const waitTime = (attempt + 1) * 5000; // 5s, 10s
-            console.log(`Rate limited. Waiting ${waitTime}ms before retry...`);
-            await wait(waitTime);
-            continue;
-          }
-          throw new Error('⚠️ Too many requests. Please wait a minute and try again.');
-        }
-        
-        // Check for quota errors
-        if (errorMessage.includes('quota') || errorMessage.includes('exceeded')) {
-          throw new Error('⚠️ Daily quota exceeded. Get a new API key at https://makersuite.google.com/app/apikey');
-        }
-        
-        throw new Error(errorMessage);
-      }
-
-      const data = await response.json();
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      
-      if (!text) {
-        throw new Error('No response generated');
-      }
-      
-      return text;
-      
-    } catch (error) {
-      lastError = error;
-      
-      // Only retry on network errors
-      if (attempt < maxRetries - 1 && !error.message?.includes('quota') && !error.message?.includes('Daily')) {
-        await wait(2000);
-        continue;
-      }
-      break;
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error?.message || 'Gemini API request failed');
     }
+
+    const data = await response.json();
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    
+    return text;
+  } catch (error) {
+    console.error('Gemini API Error:', error);
+    throw error;
   }
-  
-  console.error('Gemini API Error:', lastError);
-  throw lastError;
 };
 
 /**
